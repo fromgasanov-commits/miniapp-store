@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Studio Store</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: #0e1015;
+            --card-bg: #171a23;
+            --card-hover: #1f2430;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #2481cc;
+            --accent-hover: #1a6ab0;
+            --star: #fbbf24;
+            --border: #2a2f3d;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 24px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(36,129,204,0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .store-title {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .store-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .bonus-btn {
+            background: rgba(36, 129, 204, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(36, 129, 204, 0.3);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bonus-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-chip {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .cat-chip.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .product-card:active {
+            transform: scale(0.98);
+        }
+
+        .product-card:hover {
+            border-color: rgba(36, 129, 204, 0.4);
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .product-title {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .product-price {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--star);
+            white-space: nowrap;
+        }
+
+        .product-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .action-link {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Modal / Bottom Sheet */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 100;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-sheet {
+            background: #141721;
+            border: 1px solid var(--border);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            width: 100%;
+            max-width: 480px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+        }
+
+        .modal-overlay.open .modal-sheet {
+            transform: translateY(0);
+        }
+
+        .modal-handle {
+            width: 36px;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            align-self: center;
+            margin-bottom: -8px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .modal-close {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            border-radius: 12px;
+        }
+
+        .modal-price-label {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .modal-price-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--star);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .pay-btn {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
+            box-shadow: 0 4px 12px rgba(36, 129, 204, 0.3);
+        }
+
+        .pay-btn:active {
+            transform: scale(0.98);
+            background: var(--accent-hover);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1f2430;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+            z-index: 200;
+            text-align: center;
+            max-width: 90%;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <div>
+                    <div class="store-title">AI Studio Store</div>
+                </div>
+                <button class="bonus-btn" onclick="checkBonus()">🎁 Бонус</button>
+            </div>
+            <div class="store-subtitle">Шаблоны, промпты и ИИ-инструменты для вашей работы и автоматизации</div>
+        </header>
+
+        <!-- Categories -->
+        <div class="categories" id="categories">
+            <div class="cat-chip active" data-category="all" onclick="filterCategory('all')">Все</div>
+            <div class="cat-chip" data-category="prompts" onclick="filterCategory('prompts')">Промпты</div>
+            <div class="cat-chip" data-category="bots" onclick="filterCategory('bots')">Боты и код</div>
+            <div class="cat-chip" data-category="guides" onclick="filterCategory('guides')">Гайды</div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-grid" id="productsGrid">
+            <!-- Product 1 -->
+            <div class="product-card" data-category="prompts" onclick="openModal('prompt-pack')">
+                <div class="product-header">
+                    <div class="product-title">Пакет 150+ промптов для бизнеса</div>
+                    <div class="product-price">100 ⭐️</div>
+                </div>
+                <div class="product-desc">Готовые шаблоны для маркетинга, продаж, создания контента и аналитики.</div>
+                <div class="product-footer">
+                    <span class="badge">Промпты</span>
+                    <span class="action-link">Подробнее ›</span>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="product-card" data-category="bots" onclick="openModal('ai-bot-template')">
+                <div class="product-header">
+                    <div class="product-title">Шаблон ИИ-бота консультанта на Python</div>
+                    <div class="product-price">250 ⭐️</div>
+                </div>
+                <div class="product-desc">Готовый исходный код бота на aiogram с интеграцией OpenAI API.</div>
+                <div class="product-footer">
+                    <span class="badge">Боты и код</span>
+                    <span class="action-link">Подробнее ›</span>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="product-card" data-category="guides" onclick="openModal('sales-guide')">
+                <div class="product-header">
+                    <div class="product-title">Гайд: Автоматизация продаж в Telegram</div>
+                    <div class="product-price">50 ⭐️</div>
+                </div>
+                <div class="product-desc">Пошаговое руководство по настройке воронок и мини-приложений.</div>
+                <div class="product-footer">
+                    <span class="badge">Гайды</span>
+                    <span class="action-link">Подробнее ›</span>
+                </div>
+            </div>
+
+            <!-- Product 4 -->
+            <div class="product-card" data-category="bots" onclick="openModal('parsing-scripts')">
+                <div class="product-header">
+                    <div class="product-title">Набор скриптов для парсинга каталогов</div>
+                    <div class="product-price">150 ⭐️</div>
+                </div>
+                <div class="product-desc">Инструменты на BeautifulSoup и Playwright для сбора данных.</div>
+                <div class="product-footer">
+                    <span class="badge">Боты и код</span>
+                    <span class="action-link">Подробнее ›</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal / Bottom Sheet -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOutside(event)">
+        <div class="modal-sheet" id="modalSheet">
+            <div class="modal-handle"></div>
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Название продукта</div>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalDescription">Полное описание продукта...</div>
+                <div class="modal-price-row">
+                    <span class="modal-price-label">Стоимость:</span>
+                    <span class="modal-price-value" id="modalPrice">100 ⭐️</span>
+                </div>
+            </div>
+            <button class="pay-btn" id="payButton" onclick="buyProduct()">Оплатить ⭐️</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Тестовое уведомление</div>
+
+    <script>
+        // Product Data Repository
+        const products = {
+            'prompt-pack': {
+                id: 'prompt-pack',
+                title: 'Пакет 150+ промптов для бизнеса',
+                price: 100,
+                category: 'prompts',
+                description: 'Включает более 150 тщательно протестированных промптов для ChatGPT, Claude и других языковых моделей. Помогает автоматизировать маркетинг, подготовку писем, генерацию контент-планов и анализ конкурентов.'
+            },
+            'ai-bot-template': {
+                id: 'ai-bot-template',
+                title: 'Шаблон ИИ-бота консультанта на Python',
+                price: 250,
+                category: 'bots',
+                description: 'Чистый и структурированный исходный код на aiogram 3.x с интеграцией OpenAI API. Поддерживает сохранение истории диалогов, обработку пользовательских сессий и простую настройку базы знаний.'
+            },
+            'sales-guide': {
+                id: 'sales-guide',
+                title: 'Гайд: Автоматизация продаж в Telegram',
+                price: 50,
+                category: 'guides',
+                description: 'Практическое руководство в формате PDF. Пошаговые схемы построения воронок продаж внутри мессенджера, примеры триггерных рассылок и интеграция с платежными шлюзами.'
+            },
+            'parsing-scripts': {
+                id: 'parsing-scripts',
+                title: 'Набор скриптов для парсинга каталогов',
+                price: 150,
+                category: 'bots',
+                description: 'Надежные скрипты на Python (BeautifulSoup, Playwright) для сбора данных с любых сайтов и каталогов. Включает обход защиты, экспорт в Excel/JSON и инструкции по запуску.'
+            }
+        };
+
+        let currentProduct = null;
+
+        // Initialize Telegram WebApp
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        // Category Filtering
+        function filterCategory(category) {
+            document.querySelectorAll('.cat-chip').forEach(chip => {
+                chip.classList.toggle('active', chip.dataset.category === category);
+            });
+
+            document.querySelectorAll('.product-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Modal Management
+        function openModal(productId) {
+            currentProduct = products[productId];
+            if (!currentProduct) return;
+
+            document.getElementById('modalTitle').innerText = currentProduct.title;
+            document.getElementById('modalDescription').innerText = currentProduct.description;
+            document.getElementById('modalPrice').innerHTML = `${currentProduct.price} ⭐️`;
+
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('open');
+            currentProduct = null;
+        }
+
+        function closeModalOnOutside(event) {
+            if (event.target.id === 'modalOverlay') {
+                closeModal();
+            }
+        }
+
+        // Bonus Check
+        function checkBonus() {
+            showToast('🎁 Проверка подписки: Бонус доступен! Скидка 10% на первую покупку.');
+        }
+
+        // Purchase / Payment handler
+        function buyProduct() {
+            if (!currentProduct) return;
+
+            const orderData = {
+                id: currentProduct.id,
+                title: currentProduct.title,
+                price: currentProduct.price
+            };
+
+            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                // Inside Telegram
+                try {
+                    tg.sendData(JSON.stringify(orderData));
+                } catch (e) {
+                    showToast('Ошибка отправки данных в бот');
+                }
+            } else {
+                // Desktop Browser Test Mode
+                showToast(`Тестовый заказ сформирован: ${currentProduct.title} — ${currentProduct.price} ⭐️`);
+                console.log('Order sent via sendData:', orderData);
+            }
+
+            closeModal();
+        }
+
+        // Toast Helper
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
