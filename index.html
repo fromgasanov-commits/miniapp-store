@@ -513,9 +513,9 @@
 
         // Initialize Telegram WebApp
         const tg = window.Telegram?.WebApp;
-        if (tg) {
-            tg.ready();
-            tg.expand();
+        if (window.Telegram?.WebApp) {
+            window.Telegram.WebApp.ready();
+            window.Telegram.WebApp.expand();
         }
 
         // Category Filtering
@@ -571,7 +571,7 @@
                 price: currentProduct.price
             };
 
-            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            if (tg && tg.platform && tg.platform !== 'unknown') {
                 // Inside Telegram
                 try {
                     tg.sendData(JSON.stringify(orderData));
